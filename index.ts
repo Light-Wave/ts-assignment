@@ -1,6 +1,8 @@
 // *** Ignore the following lines ***
 import chalk from "chalk";
+import { Console, time } from "console";
 import prompt from "prompt-sync";
+import { inflate } from "zlib";
 // *** Ignore the above lines ***
 
 // Use the following function to read input from the user:
@@ -264,9 +266,293 @@ function runExerciseFifteen() {
     console.log(lineString);
   }
 }
-function runExerciseSixteen() {}
-function runExerciseSeventeen() {}
-function runExerciseEightteen() {}
+function runExerciseSixteen() {
+  // Write a method that keeps asking the user to enter numbers, until the user enters 0. Then displays a sum and
+  // average of all numbers entered before 0
+  let input = 0;
+  let inputCount = -1;
+  let total = 0;
+  do {
+    total += input;
+    inputCount++;
+    input = parseInt(readLine("Enter a number: "));
+  } while (input != 0 && !isNaN(input));
+  console.log("Total: " + total + "; Average: " + total / inputCount);
+}
+function runExerciseSeventeen() {
+  // Ask the user to enter the number of values to display from the Fibonacci series, this number can be ither number
+  // of values to display or max number to display (you only need to implement one of those two). Calculate and
+  // display the selected number from the Fibonacci series on the console.
+  let input = parseInt(readLine("Enter number of values to display: "));
+  let sequence = [0, 1];
+  if (input < 1 || isNaN(input)) {
+    return;
+  }
+  if (input === 1) {
+    console.log(0);
+    return;
+  }
+  while (sequence.length < input) {
+    sequence.push(
+      sequence[sequence.length - 1] + sequence[sequence.length - 2]
+    );
+  }
+  console.log(sequence.toString());
+}
+function runExerciseEightteen() {
+  console.log("Nothing to see here.");
+}
+function runExerciseNineteen() {
+  // Ask the user for the height and width of a triangle. Call a function to calculate the area of a triangle and have
+  // height and width as parameters to that function. The function returns the area. Display the result in the console.
+  let width = parseFloat(readLine("Enter width: "));
+  let height = parseFloat(readLine("Enter height: "));
+  console.log("Area = " + triangleArea(width, height));
+}
+function triangleArea(x: number, y: number): number {
+  return (x * y) / 2;
+}
+function runExerciseTwenty() {
+  // Write a swap function for swapping two numbers that you call. Pass values as parameters. Print the swapped
+  // values inside function as well at the next line where you called this function.
+  let myValues = new Array(2);
+  myValues[0] = parseFloat(readLine("Enter first value: "));
+  myValues[1] = parseFloat(readLine("Enter second value: "));
+  console.log("Before function values: " + myValues.toString());
+  swapNumbers(myValues);
+  console.log("After function values: " + myValues.toString());
+}
+function swapNumbers(values: number[]): null {
+  if (values.length != 2) {
+    return null;
+  }
+  const temp = values[0];
+  values[0] = values[1];
+  values[1] = temp;
+  console.log("In function values: " + values.toString());
+  return null;
+}
+
+function runExerciseTwentyone() {
+  // Ask the user to enter their date of birth. Call a method to calculate the current age and return the value in years.
+  // Display the age on the console
+  const input = readLine("Enter date of birth: ");
+  console.log("You are " + getAge(input) + " years old.");
+}
+
+function getAge(birthdate: string): number {
+  const milisecondsPerYear = 1000 * 60 * 60 * 24 * 365;
+  let age =
+    Math.abs(new Date(birthdate).getTime() - Date.now()) / milisecondsPerYear;
+
+  return Math.floor(age);
+}
+function runExerciseTwentytwo() {
+  const name = readLine("Enter your name: ");
+  const birthdate: string = readLine(
+    "Hello " + name + ". Please enter date of birth: "
+  );
+  if (
+    getAge(birthdate) >= 18 &&
+    readLine("Would you like to order a beer?(Y/N) ").toLowerCase() === "y"
+  ) {
+    console.log("Serving 1 beer to " + name + ".");
+  } else if (
+    readLine("Would you like to order a coke?(Y/N) ").toLowerCase() === "y"
+  ) {
+    console.log("Serving 1 coke to " + name + ".");
+  } else {
+    console.log("Well,  " + name + ", I'm not serving anything else.");
+  }
+}
+function runExerciseTwentythree() {
+  // Write a program to find the greatest number in an array. Pass an array of 5 numbers as a parameter to a method
+  // and return the greatest number from the method and then display the result on the console.
+  let myArray = [-4, 2, 18, 2, 5];
+  console.log(
+    "The largest number of the following: " +
+      myArray.toString() +
+      " is " +
+      findLargest(myArray)
+  );
+}
+function findLargest(input: number[]): number {
+  let largestNumber = -Infinity;
+  for (let i = 0; i < input.length; i++) {
+    if (input[i] > largestNumber) {
+      largestNumber = input[i];
+    }
+  }
+  return largestNumber;
+}
+function runExerciseTwentyfour() {
+  // Let the user input a string with numbers comma separated like “1,2,34,83,19,45”. Convert the number string to an
+  // array and find the min, the max and the average value. (Use strings split function if required).
+  const input = readLine("Enter a string with numbers comma separated: ");
+  let numberStrings: string[] = input.split(",");
+  let min = Infinity;
+  let max = -Infinity;
+  let sum = 0;
+  let count = 0;
+  for (let i = 0; i < numberStrings.length; i++) {
+    const theNumber = parseFloat(numberStrings[i]);
+    if (isNaN(theNumber)) {
+      return;
+    }
+    if (theNumber > max) {
+      max = theNumber;
+    }
+    if (theNumber < min) {
+      min = theNumber;
+    }
+    sum += theNumber;
+    count++;
+  }
+  console.log(
+    "Min: " + min + "; Max: " + max + "; Average: " + sum / count + ";"
+  );
+}
+function runExerciseTwentyfive() {
+  // Generate and store 20 random integer numbers in a list and separate those numbers into two new lists. One with
+  // even numbers and one with odd numbers.
+  // Display all 3 lists
+  const numberCount = 20;
+  const randomValues: number[] = new Array(numberCount);
+  const evens: number[] = [];
+  const odds: number[] = [];
+  for (let i = 0; i < numberCount; i++) {
+    randomValues[i] = Math.floor(Math.random() * 1000);
+  }
+  for (let i = 0; i < numberCount; i++) {
+    if (randomValues[i] % 2 == 0) {
+      evens.push(randomValues[i]);
+    } else {
+      odds.push(randomValues[i]);
+    }
+  }
+  console.log("All numbers: " + randomValues.toString());
+  console.log("Even numbers: " + evens.toString());
+  console.log("Odd numbers: " + odds.toString());
+}
+function runExerciseTwentysix() {
+  // Ask the user to enter any 10 numbers and store them in an array. Loop through the array and print only the
+  // negative numbers on the console
+  const inputCount = 10;
+  const inputNumbers: number[] = [];
+  while (inputNumbers.length < inputCount) {
+    const inputNumber: number = parseFloat(
+      readLine(
+        "Enter value number " +
+          (inputNumbers.length + 1) +
+          " out of " +
+          inputCount +
+          ": "
+      )
+    );
+    if (!isNaN(inputNumber)) {
+      inputNumbers.push(inputNumber);
+    }
+  }
+  for (let i = 0; i < inputNumbers.length; i++) {
+    if (inputNumbers[i] < 0) {
+      console.log(inputNumbers[i]);
+    }
+  }
+}
+function runExerciseTwentyseven() {
+  // Ask user to enter any twelve positive integer numbers. Store these numbers to an array. Display all numbers and
+  // then separate the numbers into an odd number array and even number array. Then display these two arrays.
+  const inputCount = 12;
+  const inputNumbers: number[] = [];
+  while (inputNumbers.length < inputCount) {
+    const inputNumber: number = parseFloat(
+      readLine(
+        "Enter positive integer number " +
+          (inputNumbers.length + 1) +
+          " out of " +
+          inputCount +
+          ": "
+      )
+    );
+    if ((!isNaN(inputNumber) && inputNumber < 0) || inputNumber % 1 === 0) {
+      inputNumbers.push(inputNumber);
+    }
+  }
+  console.log("All numbers: " + inputNumbers.toString());
+  const evens: number[] = [];
+  const odds: number[] = [];
+  for (let i = 0; i < inputNumbers.length; i++) {
+    if (inputNumbers[i] % 2 == 0) {
+      evens.push(inputNumbers[i]);
+    } else {
+      odds.push(inputNumbers[i]);
+    }
+  }
+  console.log("Even numbers: " + evens.toString());
+  console.log("Odd numbers: " + odds.toString());
+}
+function runExerciseTwentyeight() {
+  // Create two arrays with arbitrary size and fill one with random numbers. Then copy over the numbers from the
+  // array with random numbers to the other array so that the even numbers are added (placed) first and odd numbers
+  // last in the array.
+  const numberCount = 20;
+  const randomValues: number[] = new Array(numberCount);
+  const sorted: number[] = new Array(numberCount);
+  for (let i = 0; i < numberCount; i++) {
+    randomValues[i] = Math.floor(Math.random() * 1000);
+  }
+  let start = 0;
+  let end = numberCount - 1;
+  for (let i = 0; i < numberCount; i++) {
+    if (randomValues[i] % 2 == 0) {
+      sorted[start] = randomValues[i];
+      start++;
+    } else {
+      sorted[end] = randomValues[i];
+      end--;
+    }
+  }
+  console.log("All numbers: " + randomValues.toString());
+  console.log("Sorted numbers: " + sorted.toString());
+}
+function runExerciseTwentynine() {
+  // Create an array. Set the size of an array as a random number between 5 and 15. Fill the array with some random
+  // numbers from 1 to 100. Sort this array without using the built in sort method. Display the content of the array
+  // before and after sorting.
+  const numberCount = Math.floor(Math.random() * 11) + 5;
+  const randomValues: number[] = new Array(numberCount);
+  for (let i = 0; i < numberCount; i++) {
+    randomValues[i] = Math.floor(Math.random() * 1000);
+  }
+  console.log("Unsorted numbers: " + randomValues.toString());
+  for (let i = 0; i < numberCount; i++) {
+    let largestValue = i;
+    for (let j = i + 1; j < numberCount; j++) {
+      if (randomValues[j] > randomValues[largestValue]) {
+        largestValue = j;
+      }
+    }
+    if (largestValue != i) {
+      let temp = randomValues[i];
+      randomValues[i] = randomValues[largestValue];
+      randomValues[largestValue] = temp;
+    }
+  }
+  console.log("Sorted numbers: " + randomValues.toString());
+}
+function runExerciseThirty() {
+  // Create an array. Set the size of an array as a random number between 5 and 15. Fill in the array with random
+  // numbers (positive, smaller than 20, not repeated). Sort the array. Create another array of the same size and ask the
+  // user if he/she wants to fill in the array with either square or cube result of the values from previous array. Display
+  // the original array and the one with either squared or cubed values.
+  const remainingValues = [];
+  for (let i = 0; i < 20; i++) {
+    remainingValues[i] = i;
+  }
+}
+function runExerciseThirtyone() {}
+function runExerciseThirtytwo() {}
+function runExerciseThirtythree() {}
 
 /* ^^^^^^^^^^^^  Add the rest of the exercise functions above this line ^^^^^^^^^^^^ */
 
@@ -332,6 +618,51 @@ while (keepAlive) {
         break;
       case 18:
         runExerciseEightteen();
+        break;
+      case 19:
+        runExerciseNineteen();
+        break;
+      case 20:
+        runExerciseTwenty();
+        break;
+      case 21:
+        runExerciseTwentyone();
+        break;
+      case 22:
+        runExerciseTwentytwo();
+        break;
+      case 23:
+        runExerciseTwentythree();
+        break;
+      case 24:
+        runExerciseTwentyfour();
+        break;
+      case 25:
+        runExerciseTwentyfive();
+        break;
+      case 26:
+        runExerciseTwentysix();
+        break;
+      case 27:
+        runExerciseTwentyseven();
+        break;
+      case 28:
+        runExerciseTwentyeight();
+        break;
+      case 29:
+        runExerciseTwentynine();
+        break;
+      case 30:
+        runExerciseThirty();
+        break;
+      case 31:
+        runExerciseThirtyone();
+        break;
+      case 32:
+        runExerciseThirtytwo();
+        break;
+      case 33:
+        runExerciseThirtythree();
         break;
 
       /* ^^^^^^^^^^^^  Add the rest of the exercises above this line ^^^^^^^^^^^^ */
